@@ -1,44 +1,311 @@
 <!DOCTYPE html>
-<html lang="jp">
+<html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css?v=1">
-    <title>テスト</title>
+    <title>今日の運勢</title>
 </head>
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+
+        body {
+            font-family: 'Noto Serif JP', serif;
+            background: linear-gradient(180deg, #1f9ee2 0%, #3ebeab 30%, #2cffc0 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 1px, transparent 1px),
+                radial-gradient(circle at 40% 40%, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 100px 100px, 150px 150px, 80px 80px;
+            pointer-events: none;
+        }
+
+        div {
+            border-radius: 32px;
+        }
+
+        .container {
+            background: white;
+            border: 3px solid #1f588d;
+            border-radius: 32px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px solid #2750a4;
+            border-radius: 24px;
+            pointer-events: none;
+        }   
+
+        h1 {
+            color: #007dc0;
+            margin-bottom: 30px;
+            font-size: 2.8em;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(139, 0, 0, 0.3);
+            letter-spacing: 0.1em;
+            position: relative;
+        }
+
+        .omikuji-paper {
+            background: #FFFEF7;
+            border: 2px solid #ffbb8b;
+            border-radius: 0;
+            padding: 30px;
+            margin: 30px 0;
+            position: relative;
+            transform: rotate(-1deg);
+        }
+
+        .omikuji-paper::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            border: 1px dashed #CD853F;
+            pointer-events: none;
+        }
+
+        .fortune-header {
+            font-size: 1.2em;
+            color: #8B0000;
+            margin-bottom: 20px;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+        }
+
+        .result {
+            font-size: 3em;
+            font-weight: 700;
+            margin: 20px 0;
+            color: #8B0000;
+            text-shadow: 2px 2px 4px rgba(139, 0, 0, 0.3);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.1em;
+            writing-mode: horizontal-tb;
+        }
+
+        .fortune-text {
+            font-size: 1.3em;
+            color: #2F4F2F;
+            margin-top: 20px;
+            line-height: 1.8;
+            font-weight: 400;
+            border-top: 2px solid #bec8f9;
+            padding-top: 15px;
+            letter-spacing: 0.05em;
+        }
+
+        .company-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(145deg, #F5DEB3 0%, #DEB887 100%);
+            border: 2px solid #8B4513;
+            border-radius: 0;
+            color: #8B4513;
+            font-weight: 500;
+        }
+
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .tech-badge {
+            background: #8B0000;
+            color: #FFF8DC;
+            padding: 8px 20px;
+            border-radius: 0;
+            font-size: 0.9em;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            border: 1px solid #CD853F;
+            box-shadow: 2px 2px 5px rgba(139, 0, 0, 0.3);
+        }
+
+        .auto-message {
+            background: linear-gradient(145deg, #E6E6FA 0%, #D8BFD8 100%);
+            color: #4B0082;
+            padding: 20px;
+            border: 2px solid #8B008B;
+            border-radius: 0;
+            margin-bottom: 20px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            position: relative;
+        }
+
+        .auto-message::before {
+            content: '🌸';
+            position: absolute;
+            top: 5px;
+            left: 10px;
+        }
+
+        .auto-message::after {
+            content: '🌸';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+        }
+
+        .shrine-elements {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.5em;
+            opacity: 0.2;
+        }
+
+        .number-display {
+            display: inline-block;
+            background: #8B0000;
+            color: #FFF8DC;
+            padding: 5px 15px;
+            margin: 0 10px;
+            border-radius: 50%;
+            font-size: 0.7em;
+            vertical-align: middle;
+            border: 2px solid #CD853F;
+        }
+
+        #result {
+            font-size: 2em;
+        }
+
+        .language {
+            background: #a8c1e7;
+            padding: 16px;
+            margin: 16px auto;
+        }
+
+        .language p {
+            display: block;
+            width: fit-content;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 32px;
+            margin: 16px auto;
+            font-weight: bold;
+            font-family: sans-serif;
+            color: rgb(51, 180, 255);
+        }
+
+        .language ul {
+            padding: 0;
+            margin: 16px auto;
+        }
+
+        .language ul li {
+            list-style: none;
+            width: fit-content;
+            display: inline-block;
+            background: white;
+            color: rgb(50, 108, 171);
+            padding: 8px 16px;
+            text-align: center;
+            font-weight: bold;
+        }
+</style>
 <body>
-<main>
-<div class="fv">
-    <hgroup>
-        <h1>○○のホームページ</h1>
-        <p>作成日：2025年8月20日（水）</p>
-    </hgroup>
-</div>
-<div class="content">
-    <h2>テキストテキストテキストテキスト</h2>
-    <div class="slide"></div>
-    <p>テキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキスト</p>
-</div>
-<div class="sidecon">
-    <ul class="side-list">
-        <li>
-            <img src="" alt="">
-            <p>テキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキスト</p>
-        </li>
-        <li>
-            <img src="" alt="">
-            <p>テキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキストテキスト</p>
-        </li>
-    </ul>
-</div>
-<div class="link-box">
-    <iframe src="https://www.youtube.com/embed/AQuET3K4EGU?si=Wh44lTPHoOAug9mv" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen class="youtube"></iframe>
-    <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d24132.505640650113!2d138.2080205500301!3d36.366498921041256!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sja!2sjp!4v1755668771885!5m2!1sja!2sjp" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="map"></iframe>
-    <a href="https://nextreservation.jp/" class="link" target="link">リンクボタンだよ</a>
-</div>
-</main>
-<footer>
-    <p>©2025 NEXTRESERVATION</p>
-</footer>
+    <div class="container">
+        <h1>🌟今日の運勢🌟</h1>
+        <div id="result">
+        </div>
+        <div id="fortuneText">
+        </div>
+        <div class="language">
+            <p>下記言語を使用しています</p>
+            <ul>
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>JavaScipt</li>
+            </ul>
+        </div>
+    </div>
+    <script>
+        const fortunes = [
+            {
+                level : "天国",
+                message : "👼",
+                color : "#555555"
+            },
+            {
+                level : "特吉",
+                message : "やるやん",
+                color : "#ff1744"
+            },
+            {
+                level : "クロアチア",
+                message : "🐷",
+                color : "#f067a6"
+            },
+            {
+                level : "普吉",
+                message : "ふ～ん",
+                color : "#9c27b0"
+            },
+            {
+                level : "悪吉",
+                message : "笑笑",
+                color : "#2196f3"
+            },
+            {
+                level : "地獄",
+                message : "鬼",
+                color : "#000000"
+            }
+        ];
+
+            const randomNumber = Math.floor(Math.random() * 6);
+            const selectedNumber = fortunes[randomNumber];
+
+            const result = document.getElementById("result");
+            const fortuneText = document.getElementById("fortuneText");
+
+            result.textContent = `${randomNumber + 1}番: ${selectedNumber.level} ✨`;
+            result.style.color = selectedNumber.color;
+
+            fortuneText.textContent = selectedNumber.message;
+    </script>
 </body>
 </html>
